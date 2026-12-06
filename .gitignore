@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+STRATA_data/
+.pytest_data/
+.pytest_cache/
