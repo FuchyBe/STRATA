@@ -1,0 +1,41 @@
+# STRATA — project rules (read by every agent)
+
+STRATA: Windows application (Python 3.12, PySide6 + Qt WebEngine, PyInstaller) that **generates and edits U-2 missions**
+for **Mission Hub by Miltech Simulations** in **Microsoft Flight Simulator 2024** (aircraft: Miltech U-2 Dragon Lady).
+Author: Fabian Fuchs (Cross-Tell). Status: **BETA**. It is a **game simulation**: notional data, not for real-world use.
+
+Architecture: `strata/engine/` (planner, mission graph, maps, PDF briefing, airspace — testable without Qt),
+`strata/scenario.py` (built-in theaters + custom scenarios from the editor), `strata/core.py` (settings, Mission Hub
+folders, export), `strata/server.py` (local API), `strata/app.py` (Qt window), `web/` (interface, Leaflet),
+`data/` (Natural Earth, OurAirports, VATSpy FIRs, fonts), `tests/`, `docs/`.
+The local server listens **only on 127.0.0.1:47830**.
+
+## Fabian decides
+
+- `docs/DECISIONS.md` is settled. A new idea goes to `docs/ROADMAP.md` ("To sort"), never straight into the code.
+- Visible interface change: mock-up or screenshots first, Fabian's approval second.
+- Nobody pushes to `main`, merges or publishes: Fabian does it after trying the executable in MSFS.
+- Always give Fabian the **direct link to the executable** to test (PR comment written by the workflow).
+- Verify every beta before handing it over: run the announced steps on the launched app (screenshots), tests green.
+
+## Rules (non-negotiable)
+
+1. **Mission Hub format only through the documented JSON** (mission files, MissionPackDefinition.json). Never
+   decompile or redistribute Mission Hub or the U-2 package; never read their internal files.
+2. Every pack/mission description carries: "This Mission Pack requires Mission Hub by Miltech Simulations".
+3. Data: public sources only, area-level positions, threat sites notional; licences in `licenses/README.md`
+   (VATSpy CC BY-SA 4.0 attribution on every map). Briefings carry "simulation only - notional data".
+4. Network: nothing leaves the PC except optional OpenStreetMap tiles in the editor (attribution shown) and links the
+   user clicks (Ko-fi, Discord). No telemetry. The local API refuses actions from other origins.
+5. Writes only in the Mission Hub `work\MissionPacks\STRATA_*` folders and in STRATA's own data folder.
+   Never delete anything else.
+6. No personal data (e-mail, user paths) in code, logs or published screenshots.
+7. Interface texts exist in English and French (`web/i18n.js`, `strata/app.py`); tests check both.
+8. Support links everywhere they are shown: Ko-fi https://ko-fi.com/fabianfuchs and Discord "Cross-Tell Sim Companion"
+   https://discord.gg/DM8kzF3gJE.
+
+## Working
+
+- Branch + PR for every change; `python -m pytest -q tests` must pass; the workflow builds `STRATA_portable.zip`.
+- Version: `VERSION` in `strata/core.py`.
+- Agents: set effort and model per task (Haiku for simple checks, Sonnet for code, Opus for security review).

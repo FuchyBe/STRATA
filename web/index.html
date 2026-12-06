@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STRATA</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<header>
+  <div class="brand"><b>STRATA</b><span id="ver"></span><small data-t="tagline"></small></div>
+  <nav>
+    <button class="tab on" data-tab="presets" data-t="tab_presets"></button>
+    <button class="tab" data-tab="editor" data-t="tab_editor"></button>
+    <button class="tab" data-tab="mine" data-t="tab_mine"></button>
+    <button class="tab" data-tab="settings" data-t="tab_settings"></button>
+  </nav>
+  <div class="right">
+    <button class="link" data-link="kofi" data-t="kofi"></button>
+    <button class="link" data-link="discord" data-t="discord"></button>
+    <select id="lang"><option value="en">EN</option><option value="fr">FR</option></select>
+  </div>
+</header>
+
+<main>
+  <!-- PRESETS -->
+  <section id="presets" class="page on">
+    <div class="intro" data-t="presets_intro"></div>
+    <div id="presetGrid" class="grid"></div>
+    <div class="bar">
+      <span id="presetCount"></span>
+      <button id="presetExport" class="primary" data-t="export_hub"></button>
+      <button id="presetFolder" data-t="open_folder"></button>
+    </div>
+    <div id="presetResult" class="result"></div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="editor" class="page">
+    <aside class="form">
+      <div class="row tools">
+        <button id="newDoc" data-t="new"></button>
+        <select id="fromPreset"><option value="" data-t="from_theater"></option></select>
+        <button id="saveDoc" data-t="save"></button>
+      </div>
+      <fieldset><legend data-t="sec_mission"></legend>
+        <label><span data-t="f_name"></span><input id="f_name" maxlength="60"></label>
+        <label><span data-t="f_region"></span><input id="f_region" maxlength="60"></label>
+        <div class="two">
+          <label><span data-t="f_hours"></span><select id="f_hours"></select></label>
+          <label><span data-t="f_sensor"></span><select id="f_sensor"><option value="ASARS">ASARS-2 (radar)</option><option value="SYERS">SYERS-2 (EO/IR)</option></select></label>
+        </div>
+        <div class="two">
+          <label><span data-t="f_date"></span><input id="f_date" type="date"></label>
+          <label><span data-t="f_hour"></span><input id="f_hour" type="number" min="0" max="23" placeholder="auto"></label>
+        </div>
+      </fieldset>
+      <fieldset><legend data-t="sec_base"></legend>
+        <label><span data-t="f_base"></span><input id="f_base" list="baseList" placeholder="ICAO / name"><datalist id="baseList"></datalist></label>
+        <label><span data-t="f_runway"></span><select id="f_runway"></select></label>
+        <div id="baseNote" class="note"></div>
+      </fieldset>
+      <fieldset><legend data-t="sec_opp"></legend>
+        <label><span data-t="f_hostile"></span><input id="f_hostileAdd" list="countryList" placeholder="Russia, China…"><datalist id="countryList"></datalist></label>
+        <div id="hostileChips" class="chips"></div>
+        <label><span data-t="f_label"></span><input id="f_label" maxlength="40" placeholder="Libyan, Iranian…"></label>
+        <div class="two">
+          <label><span data-t="f_offset"></span><input id="f_offset" type="number" min="5" max="60" value="15"></label>
+          <label><span data-t="f_side"></span><select id="f_side"><option value="auto" data-t="auto"></option><option value="left" data-t="left"></option><option value="right" data-t="right"></option></select></label>
+        </div>
+        <label><span data-t="f_callsign"></span><input id="f_callsign" maxlength="12" placeholder="DRAGON"></label>
+        <label><span data-t="f_situation"></span><textarea id="f_situation" rows="3" maxlength="800"></textarea></label>
+      </fieldset>
+      <fieldset><legend data-t="sec_items"></legend>
+        <div id="items"></div>
+      </fieldset>
+    </aside>
+    <div class="mapwrap">
+      <div class="toolbar">
+        <button class="tool on" data-tool="move" data-t="t_move"></button>
+        <button class="tool" data-tool="track" data-t="t_track"></button>
+        <button class="tool" data-tool="outbound" data-t="t_out"></button>
+        <button class="tool" data-tool="inbound" data-t="t_in"></button>
+        <button class="tool" data-tool="target" data-t="t_target"></button>
+        <button class="tool" data-tool="threat" data-t="t_threat"></button>
+        <button class="tool" data-tool="fighter" data-t="t_fighter"></button>
+        <button class="tool" data-tool="notam" data-t="t_notam"></button>
+        <span class="sep"></span>
+        <button id="check" data-t="check"></button>
+        <button id="exportDoc" class="primary" data-t="export_hub"></button>
+      </div>
+      <div id="map"></div>
+      <div id="hint" class="hint"></div>
+      <div id="status" class="status"></div>
+    </div>
+  </section>
+
+  <!-- MY MISSIONS -->
+  <section id="mine" class="page">
+    <div class="cols">
+      <div><h2 data-t="saved_scen"></h2><div id="scenList" class="list"></div></div>
+      <div><h2 data-t="exported"></h2><div id="customList" class="list"></div>
+        <button id="customFolder" data-t="open_folder"></button></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="page">
+    <fieldset class="narrow"><legend data-t="sec_hub"></legend>
+      <div id="hubState" class="note"></div>
+      <label><span data-t="f_hubdir"></span><input id="s_hub" placeholder="auto"></label>
+      <label><span data-t="f_author"></span><input id="s_author" maxlength="40"></label>
+      <button id="saveSettings" class="primary" data-t="save"></button>
+    </fieldset>
+    <fieldset class="narrow"><legend data-t="sec_about"></legend>
+      <p data-t="about"></p>
+      <p><button class="link" data-link="kofi" data-t="kofi"></button> <button class="link" data-link="discord" data-t="discord"></button></p>
+      <p class="small" data-t="credits"></p>
+    </fieldset>
+  </section>
+</main>
+<footer data-t="footer"></footer>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

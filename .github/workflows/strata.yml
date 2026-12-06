@@ -1,0 +1,83 @@
+# Tests on every PR + STRATA.exe to download and try in MSFS 2024.
+name: STRATA
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q -p no:warnings tests
+
+  windows-exe:
+    runs-on: windows-latest
+    needs: tests
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-build.txt
+      - name: Tests on Windows
+        run: python -m pytest -q -p no:warnings tests
+      - name: Build (folder mode)
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onedir --windowed --name STRATA --icon web\icon.ico `
+            --add-data "web;web" --add-data "data;data" --add-data "licenses;licenses" `
+            --collect-data pyproj --collect-submodules strata strata_main.py
+      - name: Smoke test of the executable (server answers)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\STRATA\STRATA.exe -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 2
+            try { $r = Invoke-RestMethod http://127.0.0.1:47830/api/presets; if ($r.Count -eq 8) { $ok = $true; break } } catch {}
+          }
+          Stop-Process -Id $p.Id -Force
+          if (-not $ok) { throw "STRATA.exe did not answer" }
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType File dist\STRATA\portable.flag | Out-Null
+          Compress-Archive -Path dist\STRATA -DestinationPath dist\STRATA_portable.zip
+          $h = (Get-FileHash dist\STRATA_portable.zip -Algorithm SHA256).Hash.ToLower()
+          "$h  STRATA_portable.zip" | Out-File -Encoding ascii dist\STRATA_portable.zip.sha256
+      - uses: actions/upload-artifact@v4
+        id: exe
+        with:
+          name: STRATA-portable
+          path: |
+            dist/STRATA_portable.zip
+            dist/STRATA_portable.zip.sha256
+      # Fabian always wants the direct link to the executable: PR comment, refreshed on every run.
+      - name: Executable link in the PR
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.exe.outputs.artifact-url }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="**STRATA to test** (commit ${SHA:0:7}): [download the zip](${URL}) - contains STRATA_portable.zip (unzip, run STRATA\\STRATA.exe) - you must be signed in to GitHub."
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --body "$body" \
+            || gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body"
+      - name: Executable link (run summary)
+        shell: bash
+        env:
+          URL: ${{ steps.exe.outputs.artifact-url }}
+        run: echo "**STRATA.exe**: $URL" >> "$GITHUB_STEP_SUMMARY"
