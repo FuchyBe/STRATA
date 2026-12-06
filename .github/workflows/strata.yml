@@ -80,4 +80,5 @@ jobs:
         shell: bash
         env:
           URL: ${{ steps.exe.outputs.artifact-url }}
-        run: echo "**STRATA.exe**: $URL" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "**STRATA.exe** - $URL" >> "$GITHUB_STEP_SUMMARY"
