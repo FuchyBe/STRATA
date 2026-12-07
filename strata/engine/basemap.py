@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Briefing base map from Natural Earth (public domain): land, borders, places, plus the mission overlay."""
 import json
 import math

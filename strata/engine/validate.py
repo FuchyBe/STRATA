@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Static check of a mission graph: every object reachable from the start, success end reachable."""
 
 

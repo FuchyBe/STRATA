@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Briefing cards and thumbnails for generated missions (Natural Earth base map)."""
 import math
 import os

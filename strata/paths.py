@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Resource and data folders (works from sources and inside the PyInstaller executable)."""
 from __future__ import annotations
 

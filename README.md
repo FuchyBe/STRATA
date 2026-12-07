@@ -21,6 +21,12 @@ Unzip `STRATA_portable.zip` and run `STRATA\STRATA.exe`. Missions are written to
 ## Support
 - Support the project (Ko-fi): https://ko-fi.com/fabianfuchs
 - Join the Discord (support, bugs, ideas): Cross-Tell Sim Companion — https://discord.gg/DM8kzF3gJE
+Licence : GNU GPL v3.0 ou ultérieure (fichier `LICENSE`).
+
+## Licence
+Copyright (C) 2026 Fabian Fuchs. STRATA is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. It comes with no warranty. See `LICENSE`. Missions you generate with STRATA are yours.
 
 ## Build from source
 Python 3.12 x64: `build.bat` (tests, then PyInstaller). Tests: `pip install -r requirements.txt` then `python -m pytest tests`.
