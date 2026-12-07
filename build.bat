@@ -1,0 +1,9 @@
+@echo off
+REM Local build of STRATA (Python 3.12 x64 required)
+python -m pip install -r requirements-build.txt || exit /b 1
+python -m pytest -q tests || exit /b 1
+pyinstaller --noconfirm --clean --onedir --windowed --name STRATA --icon web\icon.ico ^
+  --add-data "web;web" --add-data "data;data" --add-data "licenses;licenses" ^
+  --collect-data pyproj --collect-submodules strata strata_main.py || exit /b 1
+echo.
+echo STRATA is in dist\STRATA\STRATA.exe
