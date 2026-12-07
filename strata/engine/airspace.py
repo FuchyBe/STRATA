@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Airspace layers for the briefing: FIRs, ADIZ, prohibited areas, NOTAMs.
 
 FIR boundaries: VATSpy Data Project (CC BY-SA 4.0), simulation-grade, approximate.

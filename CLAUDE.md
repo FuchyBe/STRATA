@@ -2,7 +2,7 @@
 
 STRATA: Windows application (Python 3.12, PySide6 + Qt WebEngine, PyInstaller) that **generates and edits U-2 missions**
 for **Mission Hub by Miltech Simulations** in **Microsoft Flight Simulator 2024** (aircraft: Miltech U-2 Dragon Lady).
-Author: Fabian Fuchs (Cross-Tell). Status: **BETA**. It is a **game simulation**: notional data, not for real-world use.
+Author: Fabian Fuchs (Cross-Tell). Licence: GPL-3.0-or-later (`LICENSE`); keep third-party licences compatible. Status: **BETA**. It is a **game simulation**: notional data, not for real-world use.
 
 Architecture: `strata/engine/` (planner, mission graph, maps, PDF briefing, airspace — testable without Qt),
 `strata/scenario.py` (built-in theaters + custom scenarios from the editor), `strata/core.py` (settings, Mission Hub

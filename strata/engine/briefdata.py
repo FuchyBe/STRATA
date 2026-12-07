@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Briefing data per theater: threat detail, friendly assets, airspace, admin.
 
 Public, area-level information only. Unit positions are notional; frequencies, codewords,

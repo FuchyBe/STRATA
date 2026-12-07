@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 Local server of STRATA (127.0.0.1 only, nothing exposed on the network).
 

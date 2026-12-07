@@ -38,6 +38,7 @@ var I18N = {
     sec_about: "About",
     about: "STRATA generates and edits U-2 reconnaissance missions for Miltech Simulations Mission Hub in MSFS 2024. Simulation only: notional data, not for real-world use. Mission Hub by Miltech Simulations is required.",
     credits: "Map data: Natural Earth (public domain), OurAirports (public domain), VATSpy Data Project (CC BY-SA 4.0), map tiles © OpenStreetMap contributors.",
+    licence: "Copyright (C) 2026 Fabian Fuchs. STRATA is free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later), with no warranty.",
     footer: "Simulation only - notional data - not for real-world use.",
     err: "Error: {e}"
   },
@@ -79,6 +80,7 @@ var I18N = {
     sec_about: "À propos",
     about: "STRATA génère et édite des missions de reconnaissance U-2 pour Mission Hub de Miltech Simulations dans MSFS 2024. Simulation uniquement : données notionnelles, pas pour un usage réel. Mission Hub de Miltech Simulations est requis.",
     credits: "Données cartographiques : Natural Earth (domaine public), OurAirports (domaine public), VATSpy Data Project (CC BY-SA 4.0), fonds de carte © contributeurs OpenStreetMap.",
+    licence: "Copyright (C) 2026 Fabian Fuchs. STRATA est un logiciel libre sous licence GNU GPL v3.0 ou ultérieure (GPL-3.0-or-later), sans garantie.",
     footer: "Simulation uniquement - données notionnelles - pas pour un usage réel.",
     err: "Erreur : {e}"
   }

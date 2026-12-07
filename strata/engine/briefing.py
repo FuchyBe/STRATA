@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Full mission briefing: content model (build_brief) + PDF (write_pdf) + condensed in-sim text (sim_text)."""
 import os
 from datetime import datetime, timedelta, timezone

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """U-2 stand-off mission planner and builder for Miltech Mission Hub.
 
 Each mission: take-off, climb, transit, a racetrack orbit with one collection window per leg

@@ -1,5 +1,7 @@
 # Third-party data and code in STRATA
 
+STRATA itself: GPL-3.0-or-later (see `../LICENSE`). Third-party parts keep their own licences:
+
 | Item | Source | Licence |
 |---|---|---|
 | Land, countries, borders, populated places | Natural Earth (naturalearthdata.com) | Public domain |
