@@ -15,7 +15,8 @@ The local server listens **only on 127.0.0.1:47830**.
 - `docs/DECISIONS.md` is settled. A new idea goes to `docs/ROADMAP.md` ("To sort"), never straight into the code.
 - Visible interface change: mock-up or screenshots first, Fabian's approval second.
 - **No pull requests** (Fabian, 7 Dec 2026): Claude commits and pushes directly to `main` under Fabian's authority, after
-  green tests and a verified beta. Publishing a release (what installed copies receive) still needs Fabian's go.
+  green tests and a verified beta. Claude also publishes releases under Fabian's authority (same conditions), and tells
+  him each time what was published.
 - Always give Fabian the **direct link to the executable** to test (artifact of the workflow run on `main`).
 - Verify every beta before handing it over: run the announced steps on the launched app (screenshots), tests green.
 

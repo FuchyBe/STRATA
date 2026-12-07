@@ -13,6 +13,6 @@
 - 2026-12-06 — Export: built-in missions in the pack `STRATA_U2_StandoffPack`, custom missions in `STRATA_U2_MyMissions`
   (Mission Hub `work\MissionPacks`). Fixed pack GUIDs so a new export replaces the old one.
 - 2026-12-07 — No pull requests: Claude works directly on `main` under Fabian's authority (tests green, beta verified first).
-  Releases are published only after Fabian's go.
+  Claude also publishes releases under Fabian's authority (green tests, verified beta), and reports each one.
 - 2026-12-07 — Licence of the STRATA code: GPL-3.0-or-later (Fabian Fuchs, copyright holder). Generated missions are not covered.
 - 2026-12-06 — Support links: Ko-fi and Discord "Cross-Tell Sim Companion" (Help menu, header, About, README, packs).
