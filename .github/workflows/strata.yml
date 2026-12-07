@@ -36,7 +36,7 @@ jobs:
         shell: pwsh
         run: |
           pyinstaller --noconfirm --clean --onedir --windowed --name STRATA --icon web\icon.ico `
-            --add-data "web;web" --add-data "data;data" --add-data "licenses;licenses" `
+            --add-data "web;web" --add-data "data;data" --add-data "licenses;licenses" --add-data "LICENSE;." `
             --collect-data pyproj --collect-submodules strata strata_main.py
       - name: Smoke test of the executable (server answers)
         shell: pwsh

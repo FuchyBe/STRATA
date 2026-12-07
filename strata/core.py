@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """STRATA core: settings, Mission Hub folders, building and exporting missions."""
 from __future__ import annotations
 

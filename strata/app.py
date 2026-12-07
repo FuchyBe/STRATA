@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """STRATA Windows application: one window (Qt WebEngine) showing the local interface."""
 from __future__ import annotations
 
@@ -23,12 +24,14 @@ TEXTS = {
            "discord": "Join the Discord (support, bugs, ideas)", "about": "About STRATA",
            "about_text": "STRATA {v}\nU-2 mission generator and editor for Miltech Simulations Mission Hub (MSFS 2024).\n\n"
                          "Simulation only - notional data - not for real-world use.\n\n"
+                         "Copyright (C) 2026 Fabian Fuchs. STRATA is free software under the GNU General Public License v3.0 or later (GPL-3.0-or-later), with no warranty.\n\n"
                          "Map data: Natural Earth (public domain), OurAirports (public domain), VATSpy Data Project (CC BY-SA 4.0).\n"
                          "Support the project (Ko-fi): {k}\nJoin the Discord (support, bugs, ideas): {d}"},
     "fr": {"file": "&Fichier", "quit": "Quitter", "help": "&Aide", "kofi": "Soutenir le projet (Ko-fi)",
            "discord": "Rejoindre le Discord (aide, bugs, idées)", "about": "À propos de STRATA",
            "about_text": "STRATA {v}\nGénérateur et éditeur de missions U-2 pour Mission Hub de Miltech Simulations (MSFS 2024).\n\n"
                          "Simulation uniquement - données notionnelles - pas pour un usage réel.\n\n"
+                         "Copyright (C) 2026 Fabian Fuchs. STRATA est un logiciel libre sous licence GNU GPL v3.0 ou ultérieure (GPL-3.0-or-later), sans garantie.\n\n"
                          "Données cartographiques : Natural Earth (domaine public), OurAirports (domaine public), VATSpy Data Project (CC BY-SA 4.0).\n"
                          "Soutenir le projet (Ko-fi) : {k}\nRejoindre le Discord (aide, bugs, idées) : {d}"},
 }

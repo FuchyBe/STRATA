@@ -7,7 +7,6 @@
 - Editor: preview of the Mission Hub briefing image and of the PDF before export.
 
 ## To sort
-- Licence for the STRATA code (repository is public).
 - More languages (Dutch, German…).
 - Link with SIGMA (shared theaters / emitters).
 - Second U-2 sensor loads (OBC camera), pressure-suit / physiology events.

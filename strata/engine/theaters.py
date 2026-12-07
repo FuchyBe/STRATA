@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Theater library for U-2 stand-off missions.
 
 Everything here is public, area-level information. Threat sites are notional placements

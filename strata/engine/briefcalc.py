@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Computed briefing elements: diversion airfields, countries overflown, reaction times, ephemeris, timeline."""
 import csv
 import json

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Hostile areas from Natural Earth, with 12 NM territorial seas, measured in a local equidistant projection."""
 import json
 import os
