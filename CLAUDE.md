@@ -14,8 +14,9 @@ The local server listens **only on 127.0.0.1:47830**.
 
 - `docs/DECISIONS.md` is settled. A new idea goes to `docs/ROADMAP.md` ("To sort"), never straight into the code.
 - Visible interface change: mock-up or screenshots first, Fabian's approval second.
-- Nobody pushes to `main`, merges or publishes: Fabian does it after trying the executable in MSFS.
-- Always give Fabian the **direct link to the executable** to test (PR comment written by the workflow).
+- **No pull requests** (Fabian, 7 Dec 2026): Claude commits and pushes directly to `main` under Fabian's authority, after
+  green tests and a verified beta. Publishing a release (what installed copies receive) still needs Fabian's go.
+- Always give Fabian the **direct link to the executable** to test (artifact of the workflow run on `main`).
 - Verify every beta before handing it over: run the announced steps on the launched app (screenshots), tests green.
 
 ## Rules (non-negotiable)
@@ -36,6 +37,6 @@ The local server listens **only on 127.0.0.1:47830**.
 
 ## Working
 
-- Branch + PR for every change; `python -m pytest -q tests` must pass; the workflow builds `STRATA_portable.zip`.
+- Commit on `main` (no PR); `python -m pytest -q tests` must pass before every push; the workflow builds `STRATA_portable.zip`.
 - Version: `VERSION` in `strata/core.py`.
 - Agents: set effort and model per task (Haiku for simple checks, Sonnet for code, Opus for security review).
