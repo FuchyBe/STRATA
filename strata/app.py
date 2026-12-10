@@ -6,7 +6,7 @@ from __future__ import annotations
 import sys
 import webbrowser
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 
@@ -65,10 +65,15 @@ class Main(QMainWindow):
         self.view.setUrl(QUrl(f"http://{HOST}:{PORT}/"))
         self.setCentralWidget(self.view)
         self.resize(1500, 920)
+        # an update being installed closes STRATA (the installer or the copy script relaunches it)
+        self._upd = QTimer(self)
+        self._upd.timeout.connect(lambda: core.update_state.get("status") == "restarting" and QApplication.quit())
+        self._upd.start(1000)
 
 
 def main():
     serve()
+    core.check_on_start()
     app = QApplication(sys.argv)
     w = Main()
     w.show()

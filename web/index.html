@@ -113,6 +113,13 @@
       <label><span data-t="f_author"></span><input id="s_author" maxlength="40"></label>
       <button id="saveSettings" class="primary" data-t="save"></button>
     </fieldset>
+    <fieldset class="narrow"><legend data-t="sec_update"></legend>
+      <div><span data-t="cur_version"></span> <b id="u_ver"></b></div>
+      <label><span data-t="f_channel"></span><select id="u_chan"><option value="release" data-t="ch_release"></option><option value="beta" data-t="ch_beta"></option></select></label>
+      <label class="check"><input type="checkbox" id="u_start"> <span data-t="f_upstart"></span></label>
+      <div class="row tools"><button id="u_check" data-t="u_check"></button><button id="u_install" class="primary" data-t="u_install"></button></div>
+      <div id="u_msg" class="note"></div>
+    </fieldset>
     <fieldset class="narrow"><legend data-t="sec_about"></legend>
       <p data-t="about"></p>
       <p><button class="link" data-link="kofi" data-t="kofi"></button> <button class="link" data-link="discord" data-t="discord"></button></p>

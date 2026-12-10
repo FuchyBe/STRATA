@@ -1,7 +1,6 @@
 # Roadmap
 
 ## Next (proposed for v0.2)
-- Installer (Inno Setup) and built-in updates from GitHub Releases (same model as SIGMA / 3AM), release + beta channels.
 - Editor: choose whether the escalation (fighter reaction + alternate track) is played; several escalations.
 - Editor: undo, duplicate an item, import/export `.strata.json` files.
 - Editor: preview of the Mission Hub briefing image and of the PDF before export.

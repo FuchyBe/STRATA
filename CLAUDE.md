@@ -27,8 +27,10 @@ The local server listens **only on 127.0.0.1:47830**.
 2. Every pack/mission description carries: "This Mission Pack requires Mission Hub by Miltech Simulations".
 3. Data: public sources only, area-level positions, threat sites notional; licences in `licenses/README.md`
    (VATSpy CC BY-SA 4.0 attribution on every map). Briefings carry "simulation only - notional data".
-4. Network: nothing leaves the PC except optional OpenStreetMap tiles in the editor (attribution shown) and links the
-   user clicks (Ko-fi, Discord). No telemetry. The local API refuses actions from other origins.
+4. Network: nothing leaves the PC except optional OpenStreetMap tiles in the editor (attribution shown), links the
+   user clicks (Ko-fi, Discord) and the update check (on click, or once a day at start-up if the user ticked it;
+   HTTPS to GitHub only; size and SHA-256 checked before installing). No telemetry. The local API refuses actions
+   from other origins.
 5. Writes only in the Mission Hub `work\MissionPacks\STRATA_*` folders and in STRATA's own data folder.
    Never delete anything else.
 6. No personal data (e-mail, user paths) in code, logs or published screenshots.
@@ -39,5 +41,6 @@ The local server listens **only on 127.0.0.1:47830**.
 ## Working
 
 - Commit on `main` (no PR); `python -m pytest -q tests` must pass before every push; the workflow builds `STRATA_portable.zip`.
-- Version: `VERSION` in `strata/core.py`.
+- Version: `VERSION` in `strata/core.py`. Release: write `docs/release-notes/vX.Y.Z.md`, push the tag `vX.Y.Z`
+  (`vX.Y.Z-beta.N` = beta channel); the workflow builds and publishes the installer and the portable zip.
 - Agents: set effort and model per task (Haiku for simple checks, Sonnet for code, Opus for security review).

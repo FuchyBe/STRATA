@@ -12,6 +12,8 @@
   classified). Coastal anti-ship systems are collection targets, not threats.
 - 2026-12-06 — Export: built-in missions in the pack `STRATA_U2_StandoffPack`, custom missions in `STRATA_U2_MyMissions`
   (Mission Hub `work\MissionPacks`). Fixed pack GUIDs so a new export replaces the old one.
+- 2026-12-10 — v0.2: per-user installer (Inno Setup) + portable zip; updates from GitHub Releases of FuchyBe/STRATA,
+  channels Release / Beta, check on click or once a day at start-up (opt-in), SHA-256 verified.
 - 2026-12-07 — No pull requests: Claude works directly on `main` under Fabian's authority (tests green, beta verified first).
   Claude also publishes releases under Fabian's authority (green tests, verified beta), and reports each one.
 - 2026-12-07 — Licence of the STRATA code: GPL-3.0-or-later (Fabian Fuchs, copyright holder). Generated missions are not covered.

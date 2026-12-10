@@ -31,6 +31,7 @@ function applyTexts() {
   setTool(tool);
   renderItems();
   updateCount();
+  if (info) showHub();
 }
 function status(msg, cls) { var s = $("status"); s.textContent = msg || ""; s.className = "status " + (cls || ""); }
 
@@ -405,11 +406,34 @@ $("saveSettings").addEventListener("click", function () {
   }).then(function (j) { info = j; showHub(); });
 });
 
+// ── updates ──────────────────────────────────────────────────────────────────────────────────────
+var upTimer = null;
+function showUpdate(u) {
+  var m = $("u_msg"), inst = $("u_install");
+  inst.style.display = u.status === "available" ? "" : "none";
+  m.style.color = u.status === "error" ? "#ff8080" : (u.status === "uptodate" ? "var(--ok)" : "var(--amber)");
+  var txt = { idle: "", checking: t("u_checking"), uptodate: t("u_uptodate", { v: u.msg }),
+    available: t("u_available", { v: u.available ? u.available.label : "" }) + (u.available && u.available.notes ? "\n" + u.available.notes : ""),
+    downloading: t("u_downloading", { p: u.progress || 0 }), installing: t("u_installing"), restarting: t("u_restarting"),
+    error: t("u_err_" + u.msg) }[u.status];
+  m.textContent = txt || "";
+  m.style.whiteSpace = "pre-wrap";
+  clearTimeout(upTimer);
+  if (["checking", "downloading", "installing"].indexOf(u.status) >= 0)
+    upTimer = setTimeout(function () { api("/api/update").then(showUpdate); }, 700);
+}
+$("u_chan").addEventListener("change", function () { api("/api/settings", { update_channel: this.value }); $("u_install").style.display = "none"; $("u_msg").textContent = ""; });
+$("u_start").addEventListener("change", function () { api("/api/settings", { update_check_on_start: this.checked }); });
+$("u_check").addEventListener("click", function () { showUpdate({ status: "checking" }); api("/api/update/check", {}).then(showUpdate).catch(function (e) { showUpdate({ status: "error", msg: "bad" }); }); });
+$("u_install").addEventListener("click", function () { this.style.display = "none"; api("/api/update/install", {}).then(function () { api("/api/update").then(showUpdate); }); });
+
 // ── start ────────────────────────────────────────────────────────────────────────────────────────
 api("/api/info").then(function (j) {
   info = j; lang = j.settings.lang || "en";
   $("lang").value = lang; $("ver").textContent = "v" + j.version;
   $("s_hub").value = j.settings.hub_work_dir; $("s_author").value = j.settings.author;
+  $("u_ver").textContent = j.version; $("u_chan").value = j.settings.update_channel; $("u_start").checked = !!j.settings.update_check_on_start;
   applyTexts(); showHub(); docToForm();
+  api("/api/update").then(function (u) { if (u.status !== "idle") showUpdate(u); });
 });
 loadPresets();

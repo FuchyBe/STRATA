@@ -5,6 +5,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 jobs:
@@ -22,7 +23,7 @@ jobs:
     runs-on: windows-latest
     needs: tests
     permissions:
-      contents: read
+      contents: write
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
@@ -49,18 +50,40 @@ jobs:
           }
           Stop-Process -Id $p.Id -Force
           if (-not $ok) { throw "STRATA.exe did not answer" }
-      - name: Portable zip
+      - name: Version check (tag = VERSION in strata/core.py)
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path strata\core.py -Pattern 'VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $t = "${{ github.ref_name }}".TrimStart("v")
+            if (-not $t.StartsWith($v)) { throw "Tag ${{ github.ref_name }} does not match VERSION $v" }
+          }
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress | Out-Null }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" installer\strata.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+      - name: Portable zip and checksums
         shell: pwsh
         run: |
           New-Item -ItemType File dist\STRATA\portable.flag | Out-Null
           Compress-Archive -Path dist\STRATA -DestinationPath dist\STRATA_portable.zip
-          $h = (Get-FileHash dist\STRATA_portable.zip -Algorithm SHA256).Hash.ToLower()
-          "$h  STRATA_portable.zip" | Out-File -Encoding ascii dist\STRATA_portable.zip.sha256
+          foreach ($f in "STRATA_setup.exe", "STRATA_portable.zip") {
+            $h = (Get-FileHash "dist\$f" -Algorithm SHA256).Hash.ToLower()
+            "$h  $f" | Out-File -Encoding ascii "dist\$f.sha256"
+          }
       - uses: actions/upload-artifact@v4
         id: exe
         with:
-          name: STRATA-portable
+          name: STRATA-setup-portable
           path: |
+            dist/STRATA_setup.exe
+            dist/STRATA_setup.exe.sha256
             dist/STRATA_portable.zip
             dist/STRATA_portable.zip.sha256
       # Fabian always wants the direct link to the executable: PR comment, refreshed on every run.
@@ -73,7 +96,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          body="**STRATA to test** (commit ${SHA:0:7}): [download the zip](${URL}) - contains STRATA_portable.zip (unzip, run STRATA\\STRATA.exe) - you must be signed in to GitHub."
+          body="**STRATA to test** (commit ${SHA:0:7}): [download the zip](${URL}) - contains STRATA_setup.exe (installer) and STRATA_portable.zip - you must be signed in to GitHub."
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --body "$body" \
             || gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body"
       - name: Executable link (run summary)
@@ -82,3 +105,16 @@ jobs:
           URL: ${{ steps.exe.outputs.artifact-url }}
         run: |
           echo "**STRATA.exe** - $URL" >> "$GITHUB_STEP_SUMMARY"
+      # A tag "v0.2.0" publishes a release; "v0.3.0-beta.1" a pre-release (beta channel). Notes: docs/release-notes/<tag>.md
+      - name: Publish the release (tag push only)
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          notes="docs/release-notes/${TAG}.md"
+          [ -f "$notes" ] || { echo "missing $notes"; exit 1; }
+          pre=""; case "$TAG" in *-beta*|*-rc*) pre="--prerelease";; esac
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "STRATA ${TAG#v}" --notes-file "$notes" $pre \
+            dist/STRATA_setup.exe dist/STRATA_setup.exe.sha256 dist/STRATA_portable.zip dist/STRATA_portable.zip.sha256

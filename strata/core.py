@@ -6,6 +6,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -14,10 +16,11 @@ from .engine import briefing as brf
 from .engine import maps, planner
 from .engine.theaters import THEATERS
 from .engine.validate import check_mission
-from .paths import user_dir
+from . import update as upd
+from .paths import is_portable, user_dir
 
 APP_NAME = "STRATA"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 KOFI = "https://ko-fi.com/fabianfuchs"
 DISCORD = "https://discord.gg/DM8kzF3gJE"
 HUB_REL = Path("WASM") / "MSFS2024" / "miltechsimulations-missionhub" / "work"
@@ -41,6 +44,9 @@ def load_settings() -> dict:
     s.setdefault("hub_work_dir", "")
     s.setdefault("author", "STRATA")
     s.setdefault("lang", "en")
+    s.setdefault("update_channel", "release")
+    s.setdefault("update_check_on_start", False)
+    s.setdefault("update_last_check", 0)
     return s
 
 
@@ -52,6 +58,12 @@ def save_settings(new: dict) -> dict:
         s["author"] = (re.sub(r"[\x00-\x1f]", "", str(new["author"] or "")).strip() or "STRATA")[:40]
     if new.get("lang") in ("en", "fr"):
         s["lang"] = new["lang"]
+    if new.get("update_channel") in upd.CHANNELS:
+        s["update_channel"] = new["update_channel"]
+    if "update_check_on_start" in new:
+        s["update_check_on_start"] = bool(new["update_check_on_start"])
+    if isinstance(new.get("update_last_check"), (int, float)):
+        s["update_last_check"] = float(new["update_last_check"])
     settings_path().write_text(json.dumps(s, indent=1), encoding="utf-8")
     return s
 
@@ -231,3 +243,59 @@ def delete_scenario(file_name: str) -> dict:
     if f.exists():
         f.unlink()
     return {"ok": True}
+
+
+# ── updates ─────────────────────────────────────────────────────────────────────────────────────
+
+update_state = {"status": "idle", "msg": "", "available": None, "progress": 0}
+_releases: list = []
+
+
+def _ua() -> str:
+    return f"STRATA/{VERSION} (+https://github.com/FuchyBe/STRATA)"
+
+
+def check_update() -> dict:
+    """One call to the GitHub API (on click, or at start-up once a day if the user ticked it)."""
+    global _releases
+    ch = load_settings()["update_channel"]
+    update_state.update(status="checking", msg="", available=None, progress=0)
+    try:
+        rels = upd.fetch_releases(_ua(), asset=upd.ASSET_PORTABLE if is_portable() else upd.ASSET_SETUP)
+        save_settings({"update_last_check": time.time()})
+        rel = upd.pick_update(rels, VERSION, ch)
+        _releases = rels
+        if rel:
+            update_state.update(status="available", available=rel.to_dict(), msg=upd.version_label(rel.version))
+        else:
+            update_state.update(status="uptodate", msg=VERSION)
+    except upd.UpdateError as e:
+        _releases = []
+        update_state.update(status="error", msg=e.kind)
+    return dict(update_state)
+
+
+def install_update(on_restart=None) -> dict:
+    av = update_state.get("available")
+    rel = next((r for r in _releases if upd.version_label(r.version) == (av or {}).get("label")), None)
+    if not rel:
+        return {"ok": False, "msg": "check first"}
+
+    def work():
+        try:
+            update_state.update(status="downloading", progress=0)
+            f = upd.download_verified(rel, user_dir() / "updates", _ua(),
+                                      progress=lambda a, b: update_state.update(progress=round(100 * a / max(b, 1))))
+            update_state.update(status="installing")
+            upd.apply_and_relaunch(f)
+            update_state.update(status="restarting")
+        except upd.UpdateError as e:
+            update_state.update(status="error", msg=e.kind)
+
+    threading.Thread(target=work, daemon=True).start()
+    return {"ok": True}
+
+
+def check_on_start() -> None:
+    if upd.should_check_on_start(load_settings()):
+        threading.Thread(target=check_update, daemon=True).start()

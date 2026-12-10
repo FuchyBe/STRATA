@@ -14,7 +14,8 @@
 Simulation only — notional data — not for real-world use.
 
 ## Install (beta)
-Unzip `STRATA_portable.zip` and run `STRATA\STRATA.exe`. Missions are written to
+Download `STRATA_setup.exe` from the [Releases](https://github.com/FuchyBe/STRATA/releases) and run it (no administrator
+rights needed), or unzip `STRATA_portable.zip` and run `STRATA\STRATA.exe`. Updates: Settings → Updates. Missions are written to
 `%APPDATA%\Microsoft Flight Simulator 2024\WASM\MSFS2024\miltechsimulations-missionhub\work\MissionPacks\`
 (set another folder in Settings if needed).
 

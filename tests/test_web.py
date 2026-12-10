@@ -8,7 +8,7 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 def keys(lang):
     src = (WEB / "i18n.js").read_text(encoding="utf-8")
     block = src.split(f"  {lang}: {{", 1)[1].split("\n  }", 1)[0]
-    return set(re.findall(r"(\w+):\s*\"", block))
+    return set(re.findall(r"(?:^|,)\s*(\w+):\s*\"", block, re.M))
 
 
 def test_languages_match():

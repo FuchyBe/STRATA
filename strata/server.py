@@ -23,7 +23,7 @@ from urllib.parse import parse_qs, urlparse
 from . import core, scenario
 from .engine.geo import _countries
 from .engine.planner import Infeasible
-from .paths import resource_dir
+from .paths import is_portable, resource_dir
 
 HOST = "127.0.0.1"
 PORT = 47830
@@ -111,6 +111,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(names)
             if path == "/api/land":
                 return self._json(land(q))
+            if path == "/api/update":
+                return self._json(dict(core.update_state) | {"version": core.VERSION, "portable": is_portable()})
             if path == "/api/scenarios":
                 return self._json(core.list_scenarios())
             if path == "/api/scenario":
@@ -157,6 +159,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(core.delete_scenario(b.get("file", "")))
             if path == "/api/custom/delete":
                 return self._json(core.delete_custom(b.get("file", "")))
+            if path == "/api/update/check":
+                return self._json(core.check_update())
+            if path == "/api/update/install":
+                return self._json(core.install_update())
             if path == "/api/open":
                 return self._json(self._open(b))
             return self._json({"error": "not found"}, 404)
