@@ -116,5 +116,11 @@ jobs:
           notes="docs/release-notes/${TAG}.md"
           [ -f "$notes" ] || { echo "missing $notes"; exit 1; }
           pre=""; case "$TAG" in *-beta*|*-rc*) pre="--prerelease";; esac
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "STRATA ${TAG#v}" --notes-file "$notes" $pre \
-            dist/STRATA_setup.exe dist/STRATA_setup.exe.sha256 dist/STRATA_portable.zip dist/STRATA_portable.zip.sha256
+          files="dist/STRATA_setup.exe dist/STRATA_setup.exe.sha256 dist/STRATA_portable.zip dist/STRATA_portable.zip.sha256"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # release drafted on GitHub (Releases > Draft a new release): fill in notes and files
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "STRATA ${TAG#v}" --notes-file "$notes" $pre
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber $files
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "STRATA ${TAG#v}" --notes-file "$notes" $pre $files
+          fi
