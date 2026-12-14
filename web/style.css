@@ -7,6 +7,9 @@ header { display:flex; align-items:center; gap:16px; padding:8px 14px; backgroun
 .brand span { color:var(--dim); margin:0 8px 0 6px; }
 .brand small { color:var(--dim); }
 nav { display:flex; gap:4px; }
+.updbanner { display:flex; gap:8px; align-items:center; margin-left:auto; background:#2a3b1f; border:1px solid #4d7a2e; border-radius:5px; padding:3px 4px 3px 10px; color:#cfe8bd; }
+.updbanner[hidden] { display:none; }
+.updbanner + .right { margin-left:8px; }
 .right { margin-left:auto; display:flex; gap:6px; align-items:center; }
 button, select, input, textarea { background:#23272d; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:5px 9px; font:inherit; }
 button { cursor:pointer; }
@@ -72,3 +75,6 @@ button.tool.on { background:#2d6bb0; }
 footer { padding:4px 14px; color:var(--dim); font-size:11px; border-top:1px solid var(--line); background:#0f1114; }
 .leaflet-container { background:#0c1218; }
 .lbl { background:none; border:none; box-shadow:none; color:#fff; font-weight:bold; text-shadow:0 0 3px #000, 0 0 3px #000; }
+header button, header .brand, .updbanner span { white-space:nowrap; }
+@media (max-width: 1650px) { .brand small { display:none; } }
+@media (max-width: 1350px) { header button.link { font-size:12px; padding:4px 6px; } }

@@ -20,7 +20,7 @@ from . import update as upd
 from .paths import is_portable, user_dir
 
 APP_NAME = "STRATA"
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 KOFI = "https://ko-fi.com/fabianfuchs"
 DISCORD = "https://discord.gg/DM8kzF3gJE"
 HUB_REL = Path("WASM") / "MSFS2024" / "miltechsimulations-missionhub" / "work"
@@ -45,7 +45,7 @@ def load_settings() -> dict:
     s.setdefault("author", "STRATA")
     s.setdefault("lang", "en")
     s.setdefault("update_channel", "release")
-    s.setdefault("update_check_on_start", False)
+    s.setdefault("update_check_on_start", True)
     s.setdefault("update_last_check", 0)
     return s
 
@@ -297,5 +297,6 @@ def install_update(on_restart=None) -> dict:
 
 
 def check_on_start() -> None:
-    if upd.should_check_on_start(load_settings()):
+    """Automatic check at every launch (like Charterhouse), unless the user switched it off in Settings."""
+    if load_settings()["update_check_on_start"]:
         threading.Thread(target=check_update, daemon=True).start()

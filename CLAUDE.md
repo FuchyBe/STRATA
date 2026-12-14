@@ -28,8 +28,8 @@ The local server listens **only on 127.0.0.1:47830**.
 3. Data: public sources only, area-level positions, threat sites notional; licences in `licenses/README.md`
    (VATSpy CC BY-SA 4.0 attribution on every map). Briefings carry "simulation only - notional data".
 4. Network: nothing leaves the PC except optional OpenStreetMap tiles in the editor (attribution shown), links the
-   user clicks (Ko-fi, Discord) and the update check (on click, or once a day at start-up if the user ticked it;
-   HTTPS to GitHub only; size and SHA-256 checked before installing). No telemetry. The local API refuses actions
+   user clicks (Ko-fi, Discord) and the update check (automatic at every start-up, can be switched off in Settings;
+   HTTPS to GitHub only; size and SHA-256 checked before installing; installing waits for the user's click). No telemetry. The local API refuses actions
    from other origins.
 5. Writes only in the Mission Hub `work\MissionPacks\STRATA_*` folders and in STRATA's own data folder.
    Never delete anything else.

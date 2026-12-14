@@ -408,7 +408,19 @@ $("saveSettings").addEventListener("click", function () {
 
 // ── updates ──────────────────────────────────────────────────────────────────────────────────────
 var upTimer = null;
+function showBanner(u) {
+  var b = $("updBanner");
+  var on = u.status === "available" && u.available;
+  b.hidden = !on;
+  if (on) $("updText").textContent = t("u_banner", { v: u.available.label });
+}
+$("updGo").addEventListener("click", function () {
+  $("updGo").disabled = true;
+  document.querySelector('[data-tab="settings"]').click();
+  api("/api/update/install", {}).then(function () { api("/api/update").then(showUpdate); });
+});
 function showUpdate(u) {
+  showBanner(u);
   var m = $("u_msg"), inst = $("u_install");
   inst.style.display = u.status === "available" ? "" : "none";
   m.style.color = u.status === "error" ? "#ff8080" : (u.status === "uptodate" ? "var(--ok)" : "var(--amber)");
@@ -434,6 +446,12 @@ api("/api/info").then(function (j) {
   $("s_hub").value = j.settings.hub_work_dir; $("s_author").value = j.settings.author;
   $("u_ver").textContent = j.version; $("u_chan").value = j.settings.update_channel; $("u_start").checked = !!j.settings.update_check_on_start;
   applyTexts(); showHub(); docToForm();
-  api("/api/update").then(function (u) { if (u.status !== "idle") showUpdate(u); });
+  // automatic check started by STRATA at launch: follow it until it ends
+  (function follow(n) {
+    api("/api/update").then(function (u) {
+      if (u.status !== "idle") showUpdate(u);
+      if ((u.status === "checking" || (u.status === "idle" && j.settings.update_check_on_start)) && n < 40) setTimeout(function () { follow(n + 1); }, 750);
+    });
+  })(0);
 });
 loadPresets();
