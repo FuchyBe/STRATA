@@ -170,6 +170,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": str(e)}, 400)
         except ValueError as e:
             return self._json({"error": str(e)}, 400)
+        except OSError as e:
+            traceback.print_exc()
+            if getattr(e, "winerror", None) == 448:
+                return self._json({"error": "Windows refused the path to the Mission Hub folder (untrusted junction, WinError 448). "
+                                            "Set the Mission Hub 'work' folder by its real location in Settings."}, 500)
+            return self._json({"error": str(e)}, 500)
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             return self._json({"error": str(e)}, 500)

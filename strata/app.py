@@ -3,7 +3,12 @@
 """STRATA Windows application: one window (Qt WebEngine) showing the local interface."""
 from __future__ import annotations
 
+import json
+import os
+import subprocess
 import sys
+import time
+import urllib.request
 import webbrowser
 
 from PySide6.QtCore import QTimer, QUrl
@@ -12,7 +17,7 @@ from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 
 from . import core
 from .paths import resource_dir
-from .server import HOST, PORT, serve
+from .server import HOST, PORT
 
 try:
     from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -37,7 +42,40 @@ TEXTS = {
 }
 
 
+def _get(path, timeout=1.0):
+    with urllib.request.urlopen(f"http://{HOST}:{PORT}{path}", timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def start_worker():
+    """Start the worker process (server + file work) and wait until it answers."""
+    if getattr(sys, "frozen", False):
+        cmd = [sys.executable, "--server", "--parent", str(os.getpid())]
+    else:
+        cmd = [sys.executable, str(resource_dir() / "strata_main.py"), "--server", "--parent", str(os.getpid())]
+    flags = {"creationflags": 0x08000000} if os.name == "nt" else {}      # CREATE_NO_WINDOW
+    proc = subprocess.Popen(cmd, close_fds=True, **flags)
+    for _ in range(150):
+        try:
+            if _get("/api/info").get("app") == "STRATA":
+                return proc
+        except Exception:
+            pass
+        if proc.poll() is not None and proc.returncode != 3:
+            break
+        time.sleep(0.2)
+    return proc
+
+
 class Main(QMainWindow):
+    def _poll_update(self):
+        """An update being installed closes STRATA (the installer or the copy script relaunches it)."""
+        try:
+            if _get("/api/update", 0.5).get("status") == "restarting":
+                QApplication.quit()
+        except Exception:
+            pass
+
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"{core.APP_NAME} {core.VERSION}")
@@ -65,16 +103,17 @@ class Main(QMainWindow):
         self.view.setUrl(QUrl(f"http://{HOST}:{PORT}/"))
         self.setCentralWidget(self.view)
         self.resize(1500, 920)
-        # an update being installed closes STRATA (the installer or the copy script relaunches it)
         self._upd = QTimer(self)
-        self._upd.timeout.connect(lambda: core.update_state.get("status") == "restarting" and QApplication.quit())
+        self._upd.timeout.connect(self._poll_update)
         self._upd.start(1000)
 
 
 def main():
-    serve()
-    core.check_on_start()
+    worker = start_worker()
     app = QApplication(sys.argv)
     w = Main()
     w.show()
-    return app.exec()
+    code = app.exec()
+    if worker.poll() is None:
+        worker.terminate()
+    return code

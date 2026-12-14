@@ -20,7 +20,7 @@ from . import update as upd
 from .paths import is_portable, user_dir
 
 APP_NAME = "STRATA"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 KOFI = "https://ko-fi.com/fabianfuchs"
 DISCORD = "https://discord.gg/DM8kzF3gJE"
 HUB_REL = Path("WASM") / "MSFS2024" / "miltechsimulations-missionhub" / "work"
