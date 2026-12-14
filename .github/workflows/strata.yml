@@ -106,14 +106,23 @@ jobs:
         run: |
           echo "**STRATA.exe** - $URL" >> "$GITHUB_STEP_SUMMARY"
       # A tag "v0.2.0" publishes a release; "v0.3.0-beta.1" a pre-release (beta channel). Notes: docs/release-notes/<tag>.md
-      - name: Publish the release (tag push only)
-        if: github.ref_type == 'tag'
+      # Automatic: a push to main whose VERSION has release notes and no release yet publishes it (tag created here).
+      - name: Publish the release
+        if: github.ref_type == 'tag' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          VER: ${{ steps.ver.outputs.version }}
         run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then TAG="$GITHUB_REF_NAME"; else TAG="v$VER"; fi
           notes="docs/release-notes/${TAG}.md"
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            [ -f "$notes" ] || { echo "no $notes: nothing to publish"; exit 0; }
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "$TAG already published"; exit 0; fi
+            target="--target $GITHUB_SHA"
+          else
+            target=""
+          fi
           [ -f "$notes" ] || { echo "missing $notes"; exit 1; }
           pre=""; case "$TAG" in *-beta*|*-rc*) pre="--prerelease";; esac
           files="dist/STRATA_setup.exe dist/STRATA_setup.exe.sha256 dist/STRATA_portable.zip dist/STRATA_portable.zip.sha256"
@@ -122,5 +131,5 @@ jobs:
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "STRATA ${TAG#v}" --notes-file "$notes" $pre
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber $files
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "STRATA ${TAG#v}" --notes-file "$notes" $pre $files
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "STRATA ${TAG#v}" --notes-file "$notes" $pre $target $files
           fi

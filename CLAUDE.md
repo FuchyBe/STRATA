@@ -41,6 +41,7 @@ The local server listens **only on 127.0.0.1:47830**.
 ## Working
 
 - Commit on `main` (no PR); `python -m pytest -q tests` must pass before every push; the workflow builds `STRATA_portable.zip`.
-- Version: `VERSION` in `strata/core.py`. Release: write `docs/release-notes/vX.Y.Z.md`, push the tag `vX.Y.Z`
-  (`vX.Y.Z-beta.N` = beta channel); the workflow builds and publishes the installer and the portable zip.
+- Version: `VERSION` in `strata/core.py`. Release (automatic, done by Claude): bump `VERSION`, write
+  `docs/release-notes/vX.Y.Z.md`, push to `main`. The workflow builds, then creates the tag and the release with the
+  installer and the portable zip (`X.Y.Z-beta.N` = pre-release, beta channel). A push without new notes publishes nothing.
 - Agents: set effort and model per task (Haiku for simple checks, Sonnet for code, Opus for security review).
